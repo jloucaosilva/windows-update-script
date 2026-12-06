@@ -112,7 +112,8 @@ if ($currentPolicy -in @("Restricted", "AllSigned", "Undefined")) {
 # =========================================================
 # 2. VERIFICAÇÃO E INSTALAÇÃO DO POWERSHELL 7 VIA GITHUB
 # =========================================================
-if ($PSVersionTable.PSVersion.Major -lt 7) {$pwshCmd = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwshCmd = Get-Command pwsh.exe -ErrorAction SilentlyContinue
 
     if (-not $pwshCmd) {
         Write-Host "`n====================================================" -ForegroundColor Yellow
@@ -134,7 +135,18 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {$pwshCmd = Get-Command pwsh.exe -Err
             Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $msiPath -UseBasicParsing
 
             Write-Host $msg.PsInstalling -ForegroundColor Cyan
-            $installProc = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$msiPath`" /qn /norestart ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1 ADD_PATH=1" -Verb RunAs -Wait -PassThru  Remove-Item $msiPath -Force -ErrorAction SilentlyContinue  if ($installProc.ExitCode -ne 0) { throw "MSI installer returned exit code $($installProc.ExitCode)." }  $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User") Write-Host $msg.PsSuccess -ForegroundColor Green } catch { Write-Host "`n[ERRO] $($msg.PsErrorGitHub -f$_)" -ForegroundColor Red
+            $installProc = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$msiPath`" /qn /norestart ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1 ADD_PATH=1" -Verb RunAs -Wait -PassThru
+
+            Remove-Item $msiPath -Force -ErrorAction SilentlyContinue
+
+            if ($installProc.ExitCode -ne 0) {
+                throw "MSI installer returned exit code $($installProc.ExitCode)."
+            }
+
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+            Write-Host $msg.PsSuccess -ForegroundColor Green
+        } catch {
+            Write-Host "`n[ERRO] $($msg.PsErrorGitHub -f $_)" -ForegroundColor Red
             Write-Host $msg.PsManualDL -ForegroundColor Yellow
             Read-Host -Prompt $msg.PressEnter
             exit 1
@@ -209,7 +221,7 @@ function Set-AutoResumeTask {
 if (-not (Test-Path $ChoiceFile)) {
     Clear-Host
     Write-Host "====================================================" -ForegroundColor Yellow
-    Write-Host " $GConfigTitle $($msg.ConfigTitle)" -ForegroundColor Yellow
+    Write-Host " $($msg.ConfigTitle)" -ForegroundColor Yellow
     Write-Host "====================================================" -ForegroundColor Yellow
     Write-Host $msg.ConfigPrompt -ForegroundColor White
     Write-Host $msg.OptRestart -ForegroundColor Cyan
@@ -233,11 +245,116 @@ Set-AutoResumeTask -Enable $true
 # =========================================================
 if ($stage -le 1) {
     Write-Host "`n====================================================" -ForegroundColor Cyan
-    Write-Host " $GConfigTitle $($msg.Stage1Desc)" -ForegroundColor Cyan
+    Write-Host " $($msg.Stage1Desc)" -ForegroundColor Cyan
     Write-Host "====================================================" -ForegroundColor Cyan
 
     $watcherScript = @"
 Start-Sleep -Seconds 4
 while (Get-Process -Name 'msiexec','winget' -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }
 if (Test-Path '$StageFile') {
-    Start-
+    Start-ScheduledTask -TaskName '$TaskName' -ErrorAction SilentlyContinue
+}
+"@
+    $watcherPath = "$StateDir\Watcher.ps1"
+    Set-Content -Path $watcherPath -Value $watcherScript
+    $watcherProc = Start-Process "powershell.exe" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watcherPath`"" -PassThru
+
+    winget source update --disable-interactivity --accept-source-agreements
+    
+    winget upgrade --all `
+        --include-unknown `
+        --disable-interactivity `
+        --accept-source-agreements `
+        --accept-package-agreements `
+        --silent
+
+    if ($watcherProc -and -not $watcherProc.HasExited) {
+        Stop-Process -Id $watcherProc.Id -Force -ErrorAction SilentlyContinue
+    }
+
+    Set-Content -Path $StageFile -Value "2"
+    $stage = 2
+}
+
+# =========================================================
+# ETAPA 2: MICROSOFT STORE
+# =========================================================
+if ($stage -le 2) {
+    Write-Host "`n====================================================" -ForegroundColor Cyan
+    Write-Host " $($msg.Stage2Desc)" -ForegroundColor Cyan
+    Write-Host "====================================================" -ForegroundColor Cyan
+
+    winget upgrade --source msstore `
+        --all `
+        --disable-interactivity `
+        --accept-source-agreements `
+        --accept-package-agreements `
+        --silent
+
+    try {
+        $session = New-CimSession
+        $params = New-Object Microsoft.Management.Infrastructure.CimMethodParametersCollection
+        Invoke-CimMethod -CimSession $session -Namespace "root\cimv2\mdm\dmmap" -ClassName "MDM_EnterpriseModernAppManagement_AppManagement01" -MethodName "UpdateScanMethod" -Arguments $params -ErrorAction Stop | Out-Null
+        Write-Host $msg.Stage2UWP -ForegroundColor Gray
+    } catch {}
+
+    Set-Content -Path $StageFile -Value "3"
+    $stage = 3
+}
+
+# =========================================================
+# ETAPA 3: WINDOWS UPDATE
+# =========================================================
+if ($stage -le 3) {
+    Write-Host "`n====================================================" -ForegroundColor Cyan
+    Write-Host " $($msg.Stage3Desc)" -ForegroundColor Cyan
+    Write-Host "====================================================" -ForegroundColor Cyan
+
+    if (-not (Get-Module -ListAvailable -Name PSWindowsUpdate)) {
+        Write-Host $msg.Stage3Install -ForegroundColor Yellow
+        
+        # Garante que o TLS 1.2 está ativo para comunicar com a PowerShell Gallery
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        
+        # Regista e confia na PSGallery explicitamente
+        Register-PSRepository -Default -ErrorAction SilentlyContinue
+        Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted -ErrorAction SilentlyContinue
+        
+        Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
+        Install-Module -Name PSWindowsUpdate -Force -Confirm:$false
+    }
+
+    Import-Module PSWindowsUpdate
+    Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot -Verbose
+
+    Set-Content -Path $StageFile -Value "4"
+}
+
+# =========================================================
+# CONCLUSÃO E LIMPEZA
+# =========================================================
+$acaoFinal = Get-Content $ChoiceFile
+
+Set-AutoResumeTask -Enable $false
+Remove-Item -Path $StateDir -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host "`n====================================================" -ForegroundColor Green
+Write-Host " $($msg.AllDone)" -ForegroundColor Green
+Write-Host "====================================================" -ForegroundColor Green
+
+switch ($acaoFinal) {
+    'R' {
+        Write-Host $msg.Restarting -ForegroundColor Yellow
+        Start-Sleep -Seconds 10
+        Restart-Computer -Force
+    }
+    'E' {
+        Write-Host $msg.ShuttingDown -ForegroundColor Yellow
+        Start-Sleep -Seconds 10
+        Stop-Computer -Force
+    }
+    'S' {
+        Write-Host $msg.FinishedOk -ForegroundColor Green
+        Read-Host -Prompt $msg.PressExit
+    }
+}
