@@ -192,7 +192,7 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 }
 
 try {
-    winget source update --disable-interactivity --accept-source-agreements | Out-Null
+    winget source update --disable-interactivity | Out-Null
 } catch {}
 
 # =========================================================
@@ -262,7 +262,7 @@ if (Test-Path '$StageFile') {
     Set-Content -Path $watcherPath -Value $watcherScript
     $watcherProc = Start-Process "powershell.exe" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watcherPath`"" -PassThru
 
-    winget source update --disable-interactivity --accept-source-agreements
+    winget source update --disable-interactivity
     
     winget upgrade --all `
         --include-unknown `
