@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
     Script unificado de atualizações (Winget, Microsoft Store e Windows Update) com Multi-idioma (PT/EN).
-    Inclui autoverificação de ExecutionPolicy, Winget, instalação automática do PS7 via GitHub
-    e retoma automática sem UAC caso o Terminal ou PowerShell sejam fechados a meio.
+    Inclui autoverificação de ExecutionPolicy, Winget, instalação automática do PS7 via GitHub,
+    retoma automática sem UAC e correção para o registo correto do Windows Update.
 #>
 
 $ErrorActionPreference = "Stop"
@@ -288,33 +288,26 @@ if ($stage -le 2) {
     Write-Host "====================================================" -ForegroundColor Cyan
     Write-Host $msg.Stage2OpenStore -ForegroundColor Yellow
 
-    # 1. Garante que o serviço de instalação da Store está ativo
     Start-Service -Name "InstallService" -ErrorAction SilentlyContinue
-
-    # 2. Abre a Microsoft Store diretamente na página de Transferências e Atualizações
     Start-Process "ms-windows-store://downloadsandupdates"
     Start-Sleep -Seconds 4
 
-    # 3. Dispara o motor nativo da Store para procurar e instalar todas as atualizações de apps UWP/Store
     try {
         $session = New-CimSession
         $params = New-Object Microsoft.Management.Infrastructure.CimMethodParametersCollection
         Invoke-CimMethod -CimSession $session -Namespace "root\cimv2\mdm\dmmap" -ClassName "MDM_EnterpriseModernAppManagement_AppManagement01" -MethodName "UpdateScanMethod" -Arguments $params -ErrorAction Stop | Out-Null
     } catch {}
 
-    # 4. Monitoriza os processos de instalação da Store (svchost do InstallService / AppInstaller / Store)
     Write-Host $msg.Stage2Waiting -ForegroundColor Cyan
-    Start-Sleep -Seconds 15 # Tempo inicial para a Store pesquisar no servidor
+    Start-Sleep -Seconds 15
 
-    $timeoutSeconds = 600 # Máximo de 10 minutos de espera para evitar bloqueios infinitos
+    $timeoutSeconds = 600
     $elapsed = 0
 
     while ($elapsed -lt $timeoutSeconds) {
-        # Verifica se existem instaladores de pacotes UWP ou processos ativos de transferência da Store
         $appInstallerRunning = Get-Process -Name "AppInstaller", "backgroundTaskHost" -ErrorAction SilentlyContinue | Where-Object { $_.CPU -gt 1 }
         $installService = Get-CimInstance -ClassName Win32_Service -Filter "Name='InstallService'" -ErrorAction SilentlyContinue
         
-        # Verifica atividade de rede/CPU do serviço InstallService
         $installProc = if ($installService -and $installService.ProcessId -gt 0) {
             Get-Process -Id $installService.ProcessId -ErrorAction SilentlyContinue
         } else { $null }
@@ -328,13 +321,11 @@ if ($stage -le 2) {
         } else { $null }
         $cpuAfter = if ($installProcAfter) { $installProcAfter.CPU } else { 0 }
 
-        # Se o serviço da Store não teve atividade significativa de CPU nos últimos 5 segundos, assume que terminou
         if (($cpuAfter - $cpuBefore) -lt 0.2 -and -not $appInstallerRunning) {
             break
         }
     }
 
-    # Fecha a janela da Microsoft Store após concluir
     Get-Process -Name "WinStore.App" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Write-Host $msg.Stage2Done -ForegroundColor Green
 
@@ -343,7 +334,7 @@ if ($stage -le 2) {
 }
 
 # =========================================================
-# ETAPA 3: WINDOWS UPDATE
+# ETAPA 3: WINDOWS UPDATE (COM CORREÇÃO DE REGISTO E CACHE)
 # =========================================================
 if ($stage -le 3) {
     Write-Host "`n====================================================" -ForegroundColor Cyan
@@ -362,7 +353,16 @@ if ($stage -le 3) {
     }
 
     Import-Module PSWindowsUpdate
-    Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot -Verbose
+
+    # Instala as atualizações garantindo a correta submissão do estado ao Agente do Windows
+    Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot -AutoReboot:$false -Verbose
+    
+    # Força a resincronização do catálogo do Windows Update para limpar flags pendentes falsas
+    try {
+        $updateSession = New-Object -ComObject Microsoft.Update.Session
+        $updateSearcher = $updateSession.CreateUpdateSearcher()
+        $null = $updateSearcher.Search("IsInstalled=0")
+    } catch {}
 
     Set-Content -Path $StageFile -Value "4"
 }
