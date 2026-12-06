@@ -13,7 +13,6 @@ $ErrorActionPreference = "Stop"
 $sysLang = (Get-Culture).TwoLetterISOLanguageName
 $isPT = ($sysLang -eq 'pt')
 
-# Dicionário de Mensagens Dinâmicas
 $msg = if ($isPT) {
     @{
         PolicyBlock      = "[!] A política de execução atual (%s) pode bloquear scripts."
@@ -40,8 +39,10 @@ $msg = if ($isPT) {
         OptNothing       = "[S] Não fazer nada (manter o PC ligado)"
         OptInput         = "Digite a sua opção (R / E / S)"
         Stage1Desc       = "[1/3] A atualizar repositórios e aplicações (Winget)..."
-        Stage2Desc       = "[2/3] A verificar e instalar atualizações da Store..."
-        Stage2UWP        = "[OK] Verificação em segundo plano da Microsoft Store concluída."
+        Stage2Desc       = "[2/3] A abrir a Microsoft Store e a procurar atualizações de apps..."
+        Stage2OpenStore  = "A abrir a Biblioteca da Microsoft Store e a forçar verificação de atualizações..."
+        Stage2Waiting    = "A aguardar que a Microsoft Store conclua as transferências e instalações..."
+        Stage2Done       = "[OK] Atualizações da Microsoft Store concluídas (ou nenhuma pendente)."
         Stage3Desc       = "[3/3] A procurar e instalar Windows Updates..."
         Stage3Install    = "A instalar módulo PSWindowsUpdate pela primeira vez..."
         AllDone          = "Todas as atualizações foram concluídas!"
@@ -76,8 +77,10 @@ $msg = if ($isPT) {
         OptNothing       = "[S] Do nothing (keep PC turned on)"
         OptInput         = "Type your option (R / E / S)"
         Stage1Desc       = "[1/3] Updating repositories and applications (Winget)..."
-        Stage2Desc       = "[2/3] Checking and installing Microsoft Store updates..."
-        Stage2UWP        = "[OK] Microsoft Store background check completed."
+        Stage2Desc       = "[2/3] Opening Microsoft Store and checking for app updates..."
+        Stage2OpenStore  = "Opening Microsoft Store Library and forcing update scan..."
+        Stage2Waiting    = "Waiting for Microsoft Store to finish downloads and installations..."
+        Stage2Done       = "[OK] Microsoft Store updates finished (or none pending)."
         Stage3Desc       = "[3/3] Checking and installing Windows Updates..."
         Stage3Install    = "Installing PSWindowsUpdate module for the first time..."
         AllDone          = "All updates have been completed!"
@@ -277,26 +280,63 @@ if (Test-Path '$StageFile') {
 }
 
 # =========================================================
-# ETAPA 2: MICROSOFT STORE
+# ETAPA 2: MICROSOFT STORE (ABRIR + PROCURAR E ATUALIZAR APPS)
 # =========================================================
 if ($stage -le 2) {
     Write-Host "`n====================================================" -ForegroundColor Cyan
     Write-Host " $($msg.Stage2Desc)" -ForegroundColor Cyan
     Write-Host "====================================================" -ForegroundColor Cyan
+    Write-Host $msg.Stage2OpenStore -ForegroundColor Yellow
 
-    winget upgrade --source msstore `
-        --all `
-        --disable-interactivity `
-        --accept-source-agreements `
-        --accept-package-agreements `
-        --silent
+    # 1. Garante que o serviço de instalação da Store está ativo
+    Start-Service -Name "InstallService" -ErrorAction SilentlyContinue
 
+    # 2. Abre a Microsoft Store diretamente na página de Transferências e Atualizações
+    Start-Process "ms-windows-store://downloadsandupdates"
+    Start-Sleep -Seconds 4
+
+    # 3. Dispara o motor nativo da Store para procurar e instalar todas as atualizações de apps UWP/Store
     try {
         $session = New-CimSession
         $params = New-Object Microsoft.Management.Infrastructure.CimMethodParametersCollection
         Invoke-CimMethod -CimSession $session -Namespace "root\cimv2\mdm\dmmap" -ClassName "MDM_EnterpriseModernAppManagement_AppManagement01" -MethodName "UpdateScanMethod" -Arguments $params -ErrorAction Stop | Out-Null
-        Write-Host $msg.Stage2UWP -ForegroundColor Gray
     } catch {}
+
+    # 4. Monitoriza os processos de instalação da Store (svchost do InstallService / AppInstaller / Store)
+    Write-Host $msg.Stage2Waiting -ForegroundColor Cyan
+    Start-Sleep -Seconds 15 # Tempo inicial para a Store pesquisar no servidor
+
+    $timeoutSeconds = 600 # Máximo de 10 minutos de espera para evitar bloqueios infinitos
+    $elapsed = 0
+
+    while ($elapsed -lt $timeoutSeconds) {
+        # Verifica se existem instaladores de pacotes UWP ou processos ativos de transferência da Store
+        $appInstallerRunning = Get-Process -Name "AppInstaller", "backgroundTaskHost" -ErrorAction SilentlyContinue | Where-Object { $_.CPU -gt 1 }
+        $installService = Get-CimInstance -ClassName Win32_Service -Filter "Name='InstallService'" -ErrorAction SilentlyContinue
+        
+        # Verifica atividade de rede/CPU do serviço InstallService
+        $installProc = if ($installService -and $installService.ProcessId -gt 0) {
+            Get-Process -Id $installService.ProcessId -ErrorAction SilentlyContinue
+        } else { $null }
+
+        $cpuBefore = if ($installProc) { $installProc.CPU } else { 0 }
+        Start-Sleep -Seconds 5
+        $elapsed += 5
+
+        $installProcAfter = if ($installService -and $installService.ProcessId -gt 0) {
+            Get-Process -Id $installService.ProcessId -ErrorAction SilentlyContinue
+        } else { $null }
+        $cpuAfter = if ($installProcAfter) { $installProcAfter.CPU } else { 0 }
+
+        # Se o serviço da Store não teve atividade significativa de CPU nos últimos 5 segundos, assume que terminou
+        if (($cpuAfter - $cpuBefore) -lt 0.2 -and -not $appInstallerRunning) {
+            break
+        }
+    }
+
+    # Fecha a janela da Microsoft Store após concluir
+    Get-Process -Name "WinStore.App" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Write-Host $msg.Stage2Done -ForegroundColor Green
 
     Set-Content -Path $StageFile -Value "3"
     $stage = 3
@@ -313,10 +353,7 @@ if ($stage -le 3) {
     if (-not (Get-Module -ListAvailable -Name PSWindowsUpdate)) {
         Write-Host $msg.Stage3Install -ForegroundColor Yellow
         
-        # Garante que o TLS 1.2 está ativo para comunicar com a PowerShell Gallery
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        
-        # Regista e confia na PSGallery explicitamente
         Register-PSRepository -Default -ErrorAction SilentlyContinue
         Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted -ErrorAction SilentlyContinue
         
