@@ -1,52 +1,57 @@
+<p align="right">
+  🇬🇧 <b>English</b> | 🇵🇹 <a href="README-pt.md">Português</a>
+</p>
+
 # 🔄 Windows Auto-Updater (Winget + Store + Windows Update)
 
-Script em PowerShell totalmente autónomo para atualizar o sistema operativo e todas as aplicações instaladas no Windows de uma só vez, sem necessidade de intervenção manual a meio do processo.
+A fully autonomous PowerShell script to update your Windows operating system and all installed applications at once, with zero manual intervention required mid-process. It also automatically detects your system language (**Portuguese** or **English**).
 
 ---
 
-## 🎯 O que este script faz e porquê?
+## 🎯 What does this script do and why?
 
-Manter um PC Windows atualizado exige normalmente abrir três ferramentas diferentes (Terminal/Winget, Microsoft Store e Definições do Windows Update), clicar em várias confirmações e esperar que cada etapa termine antes de iniciar a seguinte.
+Keeping a Windows PC up to date normally requires opening three separate tools (Terminal/Winget, Microsoft Store, and Windows Update Settings), clicking through multiple confirmations, and waiting for each step to finish before starting the next.
 
-Este script automatiza todo esse fluxo numa única execução:
+This script automates the entire workflow in a single run:
 
-1. **Autoverificação e Preparação do Ambiente:**
-   * **Política de Scripts:** Verifica se o Windows permite correr scripts (`ExecutionPolicy`) e ajusta para `RemoteSigned` caso esteja bloqueado.
-   * **PowerShell 7:** Se a máquina ainda não tiver o PowerShell 7 (`pwsh`) instalado, o script obtém a versão estável mais recente diretamente do **GitHub oficial**, instala-a silenciosamente e transfere a execução para lá.
-   * **Winget:** Verifica se o Gestor de Pacotes do Windows está ativo (e tenta registá-lo caso esteja em falta).
-2. **Escolha Inicial de Energia:**
-   * Pergunta logo no arranque o que fazer quando tudo terminar: **Reiniciar (`R`)**, **Encerrar/Desligar (`E`)** ou **Manter o PC ligado (`S`)**. Permite deixar o computador a trabalhar sozinho.
-3. **Atualização em 3 Etapas Silenciosas:**
-   * **[1/3] Aplicações (Winget):** Atualiza os repositórios e instala todas as atualizações de programas disponíveis, aceitando automaticamente todos os termos e licenças (`--accept-source-agreements`, `--accept-package-agreements`, `--disable-interactivity`).
-   * **[2/3] Microsoft Store:** Atualiza as aplicações da Store via catálogo `msstore` e força a verificação em segundo plano das aplicações UWP do sistema.
-   * **[3/3] Windows Update:** Instala/importa o módulo oficial `PSWindowsUpdate`, procura, descarrega e instala todas as atualizações do Windows, bloqueando reinícios prematuros até que o script conclua todas as etapas.
-4. **Recuperação Automática (Anti-Fecho):**
-   * Se o Winget atualizar o próprio **PowerShell 7** ou o **Windows Terminal**, o instalador fecha a janela atual abruptamente. Para evitar que o processo fique a meio, o script cria um processo vigia em segundo plano e uma Tarefa Agendada temporária que reabre o script automaticamente como Administrador e retoma exatamente na etapa onde ficou, mantendo a escolha inicial guardada.
-
----
-
-## ⚠️ Avisos Importantes
-
-* **Privilégios de Administrador:** Este script **exige permissões de Administrador** para instalar atualizações do sistema, modificar pacotes e gerir o Windows Update. Ao iniciar, irá solicitar elevação (UAC) automaticamente.
-* **Reinício / Encerramento Forçado:** Se escolheres as opções `R` (Reiniciar) ou `E` (Encerrar), o computador executará a ação **10 segundos após o fim das atualizações** (`-Force`). Guarda todos os teus trabalhos antes de iniciar o script.
-* **Primeira Execução:** Na primeira vez que correres o script numa máquina limpa, poderá demorar mais 1 a 2 minutos enquanto instala o PowerShell 7 e o módulo `PSWindowsUpdate`.
+1. **Environment Self-Check & Preparation:**
+   * **Language Detection:** Automatically detects the Windows display language and runs in **Portuguese** (if PT) or **English** (for all other languages).
+   * **Execution Policy:** Checks if Windows allows running scripts (`ExecutionPolicy`) and automatically adjusts it to `RemoteSigned` if blocked.
+   * **PowerShell 7:** If the machine does not have PowerShell 7 (`pwsh`) installed yet, the script fetches the latest stable release directly from the **official GitHub repository**, installs it silently, and transfers execution to it.
+   * **Winget:** Checks if the Windows Package Manager is active (and attempts to register it if missing).
+2. **Initial Power Action Choice:**
+   * Asks right at startup what to do once everything is finished: **Restart (`R`)**, **Shut Down (`E`)**, or **Keep the PC on (`S`)**, allowing you to leave the computer unattended.
+3. **3-Stage Silent Update Process:**
+   * **[1/3] Applications (Winget):** Updates package sources and installs all available app updates, automatically accepting all license agreements and terms (`--accept-source-agreements`, `--accept-package-agreements`, `--disable-interactivity`, `--silent`).
+   * **[2/3] Microsoft Store:** Updates Store apps via the `msstore` catalog and triggers a background scan for system UWP applications.
+   * **[3/3] Windows Update:** Installs/imports the official `PSWindowsUpdate` module, searches, downloads, and installs all pending Windows updates while suppressing premature reboots until the script finishes all stages.
+4. **Automatic Crash/Close Recovery (Anti-Termination):**
+   * If Winget updates **PowerShell 7** or **Windows Terminal** itself, the installer forcefully closes the active console window. To prevent the workflow from dying halfway through, the script spawns a hidden background watcher and a temporary Scheduled Task that automatically reopens the script as Administrator and resumes right from the exact stage it left off, preserving your initial power choice.
 
 ---
 
-## 🚀 Como Instalar e Criar um Atalho no Ambiente de Trabalho (Duplo Clique)
+## ⚠️ Important Warnings
 
-Por razões de segurança, o Windows abre ficheiros `.ps1` no Bloco de Notas quando fazes duplo clique. Para o executares como um programa normal com **duplo clique**, cria um atalho seguindo estes passos:
+* **Administrator Privileges:** This script **requires Administrator permissions** to install system updates, modify packages, and manage Windows Update. Upon launching, it will automatically request UAC elevation.
+* **Forced Restart / Shutdown:** If you choose options `R` (Restart) or `E` (Shut Down), the computer will execute the action **10 seconds after all updates complete** (`-Force`). Save all open work before running the script.
+* **First Run:** The very first time you run this script on a clean machine, it may take an extra 1–2 minutes while it downloads and installs PowerShell 7 and the `PSWindowsUpdate` module.
 
-### Passo 1: Guardar o Script numa pasta fixa
-Guarda o ficheiro do script numa pasta permanente do teu computador (evita deixá-lo na pasta *Transferências* para não o apagares sem querer).
-* **Exemplo de localização:** `C:\Scripts\AutoUpdate.ps1`
+---
 
-### Passo 2: Criar o Atalho
-1. Vai ao **Ambiente de Trabalho**, clica com o **botão direito do rato** num espaço vazio.
-2. Escolhe **Novo** > **Atalho**.
+## 🚀 How to Install and Create a Desktop Shortcut (Double-Click)
 
-### Passo 3: Configurar a Localização (Destino)
-No campo **"Escreva a localização do item"**, cola o seguinte comando (ajustando o caminho do exemplo para o local onde guardaste o teu ficheiro):
+For security reasons, Windows opens `.ps1` files in Notepad when double-clicked. To run it like a standard program with a **double-click**, create a desktop shortcut following these steps:
+
+### Step 1: Save the Script in a Fixed Folder
+Save the script file in a permanent folder on your computer (avoid leaving it in *Downloads* so it doesn't get deleted accidentally).
+* **Example location:** `C:\Scripts\AutoUpdate.ps1`
+
+### Step 2: Create the Shortcut
+1. Go to your **Desktop**, right-click on an empty space.
+2. Select **New** > **Shortcut**.
+
+### Step 3: Configure the Location (Target)
+In the **"Type the location of the item"** field, paste the following command (adjusting the path to match where you saved your file):
 
 ```text
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Scripts\AutoUpdate.ps1"
