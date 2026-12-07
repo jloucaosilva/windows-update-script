@@ -44,7 +44,7 @@ For security reasons, Windows opens `.ps1` files in Notepad when double-clicked.
 
 ### Step 1: Save the Script in a Fixed Folder
 Save the script file in a permanent folder on your computer (avoid leaving it in *Downloads* so it doesn't get deleted accidentally).
-* **Example location:** `C:\Scripts\AutoUpdate.ps1`
+* **Example location:** `C:\Scripts\update.ps1`
 
 ### Step 2: Create the Shortcut
 1. Go to your **Desktop**, right-click on an empty space.
