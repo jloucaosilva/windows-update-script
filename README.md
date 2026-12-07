@@ -54,4 +54,4 @@ Save the script file in a permanent folder on your computer (avoid leaving it in
 In the **"Type the location of the item"** field, paste the following command (adjusting the path to match where you saved your file):
 
 ```text
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Scripts\AutoUpdate.ps1"
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Scripts\update.ps1"
