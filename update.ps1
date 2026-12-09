@@ -48,12 +48,25 @@ $msg = if ($isPT) {
         OptNothing       = "[S] Não fazer nada (manter o PC ligado)"
         OptInput         = "Digite a sua opção (R / E / S)"
         Stage1Desc       = "[1/3] A atualizar repositórios e aplicações (Winget)..."
-        Stage2Desc       = "[2/3] A abrir a Microsoft Store e a procurar atualizações de apps..."
+        Stage2Desc       = "[2/3] A procurar e instalar atualizações de apps da Microsoft Store..."
         Stage2OpenStore  = "A abrir a Biblioteca da Microsoft Store e a forçar verificação de atualizações..."
         Stage2Waiting    = "A aguardar que a Microsoft Store conclua as transferências e instalações..."
         Stage2Done       = "[OK] Atualizações da Microsoft Store concluídas (ou nenhuma pendente)."
         StoreSearching   = "A pedir à Microsoft Store todas as atualizações de apps disponíveis..."
-        StoreFound       = "Microsoft Store: {0} atualização(ões) encontrada(s), {1} concluída(s), {2} com erro."
+        StoreActivity    = "Microsoft Store"
+        StoreSearchBar   = "A procurar atualizações de apps"
+        StoreSearchAgain = "A Store ou o Instalador de Aplicações foram atualizados - nova pesquisa"
+        StoreSummaryBar  = "{0} de {1} concluída(s) - {2}"
+        StoreQueued      = "Na fila"
+        StoreDownloading = "A transferir {0}% - {1:N1} / {2:N1} MB"
+        StoreDownloadingNoSize = "A transferir..."
+        StoreInstalling  = "A instalar {0} {1}"
+        StorePaused      = "Em pausa ({0})"
+        StoreNone        = "[OK] A Microsoft Store não tem atualizações pendentes."
+        StoreItemUpdated = "  [OK]    {0}: {1} -> {2}"
+        StoreItemError   = "  [ERRO {1}] {0}"
+        StoreItemStalled = "  [!]     {0}: sem progresso, ignorada"
+        StoreItemSame    = "  [=]     {0}: terminou sem mudança de versão"
         StoreFallback    = "[!] Não foi possível usar o método direto da Store ({0}). A usar a app da Microsoft Store como alternativa..."
         StageError       = "[ERRO] Esta etapa falhou, a continuar com a seguinte: {0}"
         NoUpdatesNoBoot  = "Não foi instalada nenhuma atualização, por isso o computador não será reiniciado."
@@ -66,8 +79,15 @@ $msg = if ($isPT) {
         WuToInstall      = "  [a instalar]                    {0}"
         WuOptional       = " (opcional)"
         WuNone           = "[OK] Não há mais atualizações para instalar."
-        WuDownloading    = "A transferir ({0}/{1}): {2}"
         WuInstalling     = "A instalar {0} atualização(ões)..."
+        WuActivity       = "Windows Update"
+        WuSearchBar      = "A procurar atualizações {0} {1}"
+        WuDownloadBar    = "A transferir: {0}% (atualização {1} de {2}) - {3}"
+        WuInstallBar     = "A instalar: {0}% (atualização {1} de {2}) - {3}"
+        WuItemDownload   = "A transferir {0}% - {1:N1} / {2:N1} MB"
+        WuItemPreparing  = "A preparar {0}"
+        WuItemInstall    = "A instalar {0}% {1}"
+        WuNoProgress     = "[!] As barras de progresso do Windows Update não estão disponíveis neste sistema; a continuar sem elas."
         WuResultOk       = "  [OK]    {0}"
         WuResultFail     = "  [FALHOU 0x{1:X8}] {0}"
         WuError          = "[ERRO] Windows Update: {0}"
@@ -106,12 +126,25 @@ $msg = if ($isPT) {
         OptNothing       = "[S] Do nothing (keep PC turned on)"
         OptInput         = "Type your option (R / E / S)"
         Stage1Desc       = "[1/3] Updating repositories and applications (Winget)..."
-        Stage2Desc       = "[2/3] Opening Microsoft Store and checking for app updates..."
+        Stage2Desc       = "[2/3] Checking and installing Microsoft Store app updates..."
         Stage2OpenStore  = "Opening Microsoft Store Library and forcing update scan..."
         Stage2Waiting    = "Waiting for Microsoft Store to finish downloads and installations..."
         Stage2Done       = "[OK] Microsoft Store updates finished (or none pending)."
         StoreSearching   = "Asking Microsoft Store for all available app updates..."
-        StoreFound       = "Microsoft Store: {0} update(s) found, {1} completed, {2} failed."
+        StoreActivity    = "Microsoft Store"
+        StoreSearchBar   = "Searching for app updates"
+        StoreSearchAgain = "Store or App Installer was updated - searching again"
+        StoreSummaryBar  = "{0} of {1} finished - {2}"
+        StoreQueued      = "Queued"
+        StoreDownloading = "Downloading {0}% - {1:N1} / {2:N1} MB"
+        StoreDownloadingNoSize = "Downloading..."
+        StoreInstalling  = "Installing {0} {1}"
+        StorePaused      = "Paused ({0})"
+        StoreNone        = "[OK] Microsoft Store has no pending updates."
+        StoreItemUpdated = "  [OK]    {0}: {1} -> {2}"
+        StoreItemError   = "  [ERROR {1}] {0}"
+        StoreItemStalled = "  [!]     {0}: no progress, skipped"
+        StoreItemSame    = "  [=]     {0}: finished without a version change"
         StoreFallback    = "[!] Direct Store method unavailable ({0}). Falling back to the Microsoft Store app..."
         StageError       = "[ERROR] This stage failed, continuing with the next one: {0}"
         NoUpdatesNoBoot  = "No updates were installed, so the computer will not be restarted."
@@ -124,8 +157,15 @@ $msg = if ($isPT) {
         WuToInstall      = "  [installing]                   {0}"
         WuOptional       = " (optional)"
         WuNone           = "[OK] No more updates to install."
-        WuDownloading    = "Downloading ({0}/{1}): {2}"
         WuInstalling     = "Installing {0} update(s)..."
+        WuActivity       = "Windows Update"
+        WuSearchBar      = "Searching for updates {0} {1}"
+        WuDownloadBar    = "Downloading: {0}% (update {1} of {2}) - {3}"
+        WuInstallBar     = "Installing: {0}% (update {1} of {2}) - {3}"
+        WuItemDownload   = "Downloading {0}% - {1:N1} / {2:N1} MB"
+        WuItemPreparing  = "Preparing {0}"
+        WuItemInstall    = "Installing {0}% {1}"
+        WuNoProgress     = "[!] Windows Update progress bars are not available on this system; continuing without them."
         WuResultOk       = "  [OK]    {0}"
         WuResultFail     = "  [FAILED 0x{1:X8}] {0}"
         WuError          = "[ERROR] Windows Update: {0}"
@@ -282,6 +322,18 @@ function Get-AppxSnapshot {
     } catch { @() }
 }
 
+# Versão instalada de cada app Appx: PackageFamilyName -> Version
+function Get-AppxVersions {
+    $map = @{}
+    try {
+        foreach ($line in @(powershell.exe -NoProfile -NonInteractive -Command 'Get-AppxPackage | ForEach-Object { $_.PackageFamilyName + "|" + $_.Version }')) {
+            $parts = "$line" -split '\|', 2
+            if ($parts.Count -eq 2) { $map[$parts[0]] = $parts[1] }
+        }
+    } catch {}
+    return $map
+}
+
 # Programas instalados (nome + versão) + apps Appx
 function Get-SoftwareSnapshot {
     $paths = @(
@@ -310,6 +362,134 @@ function Test-RebootPending {
     try { return [bool](New-Object -ComObject Microsoft.Update.SystemInfo).RebootRequired } catch { return $false }
 }
 
+# Objetos de retorno para as chamadas assíncronas do Windows Update (validados com o test-update.ps1).
+# Não fazem nada: o progresso é lido por consulta (GetProgress), o que evita problemas de threads.
+$WuaCallbackSource = @'
+using System;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+namespace WuaCb
+{
+    [ComImport, Guid("88AEE058-D4B0-4725-A2F1-814A67AE964C"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISearchCompletedCallback
+    { void Invoke([MarshalAs(UnmanagedType.IUnknown)] object job, [MarshalAs(UnmanagedType.IUnknown)] object args); }
+
+    [ComImport, Guid("8C3F1CDD-6173-4591-AEBD-A56A53CA77C1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDownloadProgressChangedCallback
+    { void Invoke([MarshalAs(UnmanagedType.IUnknown)] object job, [MarshalAs(UnmanagedType.IUnknown)] object args); }
+
+    [ComImport, Guid("77254866-9F5B-4C8E-B9E2-C77A8530D64B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDownloadCompletedCallback
+    { void Invoke([MarshalAs(UnmanagedType.IUnknown)] object job, [MarshalAs(UnmanagedType.IUnknown)] object args); }
+
+    [ComImport, Guid("E01402D5-F8DA-43BA-A012-38894BD048F1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IInstallationProgressChangedCallback
+    { void Invoke([MarshalAs(UnmanagedType.IUnknown)] object job, [MarshalAs(UnmanagedType.IUnknown)] object args); }
+
+    [ComImport, Guid("45F4F6F3-D602-4F98-9A8A-3EFA152AD2D3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IInstallationCompletedCallback
+    { void Invoke([MarshalAs(UnmanagedType.IUnknown)] object job, [MarshalAs(UnmanagedType.IUnknown)] object args); }
+
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
+    public class Callback : ISearchCompletedCallback, IDownloadProgressChangedCallback, IDownloadCompletedCallback,
+                            IInstallationProgressChangedCallback, IInstallationCompletedCallback
+    {
+        public int Calls;
+        void ISearchCompletedCallback.Invoke(object j, object a)             { Interlocked.Increment(ref Calls); }
+        void IDownloadProgressChangedCallback.Invoke(object j, object a)     { Interlocked.Increment(ref Calls); }
+        void IDownloadCompletedCallback.Invoke(object j, object a)           { Interlocked.Increment(ref Calls); }
+        void IInstallationProgressChangedCallback.Invoke(object j, object a) { Interlocked.Increment(ref Calls); }
+        void IInstallationCompletedCallback.Invoke(object j, object a)       { Interlocked.Increment(ref Calls); }
+    }
+}
+'@
+
+$script:WuAsync = $false
+try {
+    if (-not ('WuaCb.Callback' -as [type])) { Add-Type -TypeDefinition $WuaCallbackSource }
+    $script:WuAsync = $true
+} catch {}
+
+$Spinner = '|', '/', '-', '\'
+
+function Format-Elapsed([TimeSpan]$ts) {
+    if ($ts.TotalHours -ge 1) { return '{0:hh\:mm\:ss}' -f $ts } else { return '{0:mm\:ss}' -f $ts }
+}
+
+# Pesquisa com indicador de atividade (a pesquisa não tem percentagem)
+function Invoke-WuSearch($searcher, [string]$criteria) {
+    if (-not $script:WuAsync) { return $searcher.Search($criteria) }
+    $cb  = [WuaCb.Callback]::new()
+    $job = $searcher.BeginSearch($criteria, $cb, 'search')
+    $sw  = [Diagnostics.Stopwatch]::StartNew(); $tick = 0
+    while (-not $job.IsCompleted) {
+        Write-Progress -Id 30 -Activity $msg.WuActivity `
+            -Status ($msg.WuSearchBar -f $Spinner[$tick++ % 4], (Format-Elapsed $sw.Elapsed)) -PercentComplete 0
+        Start-Sleep -Milliseconds 500
+    }
+    Write-Progress -Id 30 -Activity $msg.WuActivity -Completed
+    return $searcher.EndSearch($job)
+}
+
+# Transferência com barra geral + barra da atualização em curso. Devolve o IDownloadResult.
+function Invoke-WuDownload($session, $updates) {
+    $downloader = $session.CreateUpdateDownloader()
+    $downloader.Updates = $updates
+    if (-not $script:WuAsync) { return $downloader.Download() }
+
+    $cb  = [WuaCb.Callback]::new()
+    $job = $downloader.BeginDownload($cb, $cb, 'download')
+    $sw  = [Diagnostics.Stopwatch]::StartNew(); $tick = 0
+    while (-not $job.IsCompleted) {
+        $p = $job.GetProgress()
+        $idx = [math]::Max(0, [math]::Min([int]$p.CurrentUpdateIndex, $updates.Count - 1))
+        Write-Progress -Id 30 -Activity $msg.WuActivity `
+            -Status ($msg.WuDownloadBar -f $p.PercentComplete, ($idx + 1), $updates.Count, (Format-Elapsed $sw.Elapsed)) `
+            -PercentComplete ([math]::Min(100, [int]$p.PercentComplete))
+
+        $done  = [double]$p.CurrentUpdateBytesDownloaded
+        $total = [double]$p.CurrentUpdateBytesToDownload
+        $status = if ($total -gt 0) {
+            $msg.WuItemDownload -f [int](100 * $done / $total), ($done / 1MB), ($total / 1MB)
+        } else { $msg.WuItemPreparing -f $Spinner[$tick % 4] }
+        $itemPct = if ($total -gt 0) { [math]::Min(100, [int](100 * $done / $total)) } else { 0 }
+        Write-Progress -Id 31 -ParentId 30 -Activity $updates.Item($idx).Title -Status $status -PercentComplete $itemPct
+        $tick++
+        Start-Sleep -Milliseconds 500
+    }
+    Write-Progress -Id 31 -Activity ' ' -Completed
+    Write-Progress -Id 30 -Activity $msg.WuActivity -Completed
+    return $downloader.EndDownload($job)
+}
+
+# Instalação com barra geral + barra da atualização em curso. Devolve o IInstallationResult.
+function Invoke-WuInstall($session, $updates) {
+    $installer = $session.CreateUpdateInstaller()
+    $installer.ForceQuiet = $true
+    $installer.Updates = $updates
+    if (-not $script:WuAsync) { return $installer.Install() }
+
+    while ($installer.IsBusy) { Start-Sleep -Seconds 2 }   # outra instalação em curso no sistema
+    $cb  = [WuaCb.Callback]::new()
+    $job = $installer.BeginInstall($cb, $cb, 'install')
+    $sw  = [Diagnostics.Stopwatch]::StartNew(); $tick = 0
+    while (-not $job.IsCompleted) {
+        $p = $job.GetProgress()
+        $idx = [math]::Max(0, [math]::Min([int]$p.CurrentUpdateIndex, $updates.Count - 1))
+        Write-Progress -Id 30 -Activity $msg.WuActivity `
+            -Status ($msg.WuInstallBar -f $p.PercentComplete, ($idx + 1), $updates.Count, (Format-Elapsed $sw.Elapsed)) `
+            -PercentComplete ([math]::Min(100, [int]$p.PercentComplete))
+        Write-Progress -Id 31 -ParentId 30 -Activity $updates.Item($idx).Title `
+            -Status ($msg.WuItemInstall -f $p.CurrentUpdatePercentComplete, $Spinner[$tick++ % 4]) `
+            -PercentComplete ([math]::Min(100, [int]$p.CurrentUpdatePercentComplete))
+        Start-Sleep -Milliseconds 500
+    }
+    Write-Progress -Id 31 -Activity ' ' -Completed
+    Write-Progress -Id 30 -Activity $msg.WuActivity -Completed
+    return $installer.EndInstall($job)
+}
+
 # Instala obrigatórias + opcionais (exceto previews). Devolve $true se for preciso reiniciar.
 function Invoke-WindowsUpdateAll {
     $session = New-Object -ComObject Microsoft.Update.Session
@@ -326,6 +506,7 @@ function Invoke-WindowsUpdateAll {
             Write-Host $msg.WuMsUpdateFail -ForegroundColor Yellow
         }
     }
+    if (-not $script:WuAsync) { Write-Host $msg.WuNoProgress -ForegroundColor Yellow }
 
     $rebootRequired = $false
 
@@ -339,7 +520,7 @@ function Invoke-WindowsUpdateAll {
             "IsInstalled=0 and IsHidden=0 and BrowseOnly=0",
             "IsInstalled=0 and IsHidden=0 and BrowseOnly=1"
         )) {
-            $result = $searcher.Search($criteria)
+            $result = Invoke-WuSearch $searcher $criteria
             foreach ($u in $result.Updates) { $found[$u.Identity.UpdateID] = $u }
         }
 
@@ -366,30 +547,30 @@ function Invoke-WindowsUpdateAll {
             break
         }
 
-        # Transferência (uma a uma, para mostrar progresso)
-        for ($i = 0; $i -lt $toInstall.Count; $i++) {
-            $u = $toInstall.Item($i)
-            if ($u.IsDownloaded) { continue }
-            Write-Host ($msg.WuDownloading -f ($i + 1), $toInstall.Count, $u.Title) -ForegroundColor Cyan
-            $single = New-Object -ComObject Microsoft.Update.UpdateColl
-            $null = $single.Add($u)
-            $downloader = $session.CreateUpdateDownloader()
-            $downloader.Updates = $single
-            try { $null = $downloader.Download() } catch {
-                Write-Host ($msg.WuResultFail -f $u.Title, $_.Exception.HResult) -ForegroundColor Red
+        # Transferência (todas as que ainda não estão transferidas, com barra)
+        $toDownload = New-Object -ComObject Microsoft.Update.UpdateColl
+        foreach ($u in $toInstall) { if (-not $u.IsDownloaded) { $null = $toDownload.Add($u) } }
+        if ($toDownload.Count -gt 0) {
+            try {
+                $dres = Invoke-WuDownload $session $toDownload
+                for ($i = 0; $i -lt $toDownload.Count; $i++) {
+                    $r = $dres.GetUpdateResult($i)
+                    if ($r.ResultCode -notin 2, 3) {
+                        Write-Host ($msg.WuResultFail -f $toDownload.Item($i).Title, $r.HResult) -ForegroundColor Red
+                    }
+                }
+            } catch {
+                Write-Host ($msg.WuError -f $_.Exception.Message) -ForegroundColor Red
             }
         }
 
-        # Instalação (em lote, só as que ficaram transferidas)
+        # Instalação (só as que ficaram transferidas, com barra)
         $ready = New-Object -ComObject Microsoft.Update.UpdateColl
         foreach ($u in $toInstall) { if ($u.IsDownloaded) { $null = $ready.Add($u) } }
         if ($ready.Count -eq 0) { break }
 
         Write-Host ($msg.WuInstalling -f $ready.Count) -ForegroundColor Cyan
-        $installer = $session.CreateUpdateInstaller()
-        $installer.ForceQuiet = $true
-        $installer.Updates = $ready
-        $installResult = $installer.Install()
+        $installResult = Invoke-WuInstall $session $ready
 
         $succeeded = 0
         for ($i = 0; $i -lt $ready.Count; $i++) {
@@ -484,7 +665,7 @@ if (Test-Path '$StageFile') {
 }
 
 # =========================================================
-# ETAPA 2: MICROSOFT STORE (ABRIR + PROCURAR E ATUALIZAR APPS)
+# ETAPA 2: MICROSOFT STORE (PROCURAR E ATUALIZAR APPS, COM BARRAS)
 # =========================================================
 if ($stage -le 2) {
     Write-Host "`n====================================================" -ForegroundColor Cyan
@@ -492,15 +673,61 @@ if ($stage -le 2) {
     Write-Host "====================================================" -ForegroundColor Cyan
 
     try {
-        $appxBefore = Get-AppxSnapshot
+        $appxBefore   = Get-AppxSnapshot
+        $appxVerBefore = Get-AppxVersions
         Start-Service -Name "InstallService" -ErrorAction SilentlyContinue
 
-        # Método principal: API oficial da Store (AppInstallManager). Só está acessível no
-        # Windows PowerShell 5.1 (WinRT), por isso corre num processo à parte e devolve um JSON.
+        # Processo auxiliar no Windows PowerShell 5.1 (único com acesso à API da Store).
+        # Não desenha nada: escreve o estado de cada app num ficheiro JSON, e é este script
+        # (PowerShell 7) que desenha as barras, para ficarem todas com o mesmo aspeto.
         $storeHelper = @'
-param([string]$ResultFile, [int]$TimeoutSeconds = 900)
+param([string]$StatusFile, [int]$MonitorTimeoutSeconds = 2700, [int]$StallSeconds = 600)
 $ErrorActionPreference = 'Stop'
-$res = @{ found = 0; completed = 0; failed = 0; error = $null }
+$status  = @{ phase = 'init'; pass = 0; error = $null; done = $false; items = @() }
+$records = New-Object System.Collections.ArrayList
+
+function Save-Status {
+    $status.items = @($records | ForEach-Object { New-Object PSObject -Property $_ })
+    try { [IO.File]::WriteAllText($StatusFile, ($status | ConvertTo-Json -Depth 4 -Compress)) } catch {}
+}
+
+try {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public static class IndirectString {
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+    static extern int SHLoadIndirectString(string src, StringBuilder outBuf, int cchOut, IntPtr reserved);
+    public static string Load(string source) {
+        var sb = new StringBuilder(1024);
+        return SHLoadIndirectString(source, sb, sb.Capacity, IntPtr.Zero) == 0 ? sb.ToString() : null;
+    }
+}
+"@
+} catch {}
+
+$pkgCache = @{}
+function Get-FriendlyName([string]$pfn) {
+    $fallback = $pfn.Split('_')[0]
+    try {
+        if ($pkgCache.Count -eq 0) { foreach ($p in Get-AppxPackage) { $pkgCache[$p.PackageFamilyName] = $p } }
+        $pkg = $pkgCache[$pfn]
+        if (-not $pkg) { return $fallback }
+        $m  = Get-AppxPackageManifest -Package $pkg.PackageFullName
+        $dn = [string]$m.Package.Properties.DisplayName
+        if (-not $dn) { return $fallback }
+        if ($dn -notlike 'ms-resource:*') { return $dn }
+        $res = $dn.Substring(12)
+        if     ($res.StartsWith('//')) { $uri = "ms-resource:$res" }
+        elseif ($res.StartsWith('/'))  { $uri = "ms-resource://$($pkg.Name)$res" }
+        elseif ($res.Contains('/'))    { $uri = "ms-resource://$($pkg.Name)/$res" }
+        else                           { $uri = "ms-resource://$($pkg.Name)/resources/$res" }
+        $n = [IndirectString]::Load("@{$($pkg.PackageFullName)?$uri}")
+        if ($n) { return $n } else { return $fallback }
+    } catch { return $fallback }
+}
+
 try {
     Add-Type -AssemblyName System.Runtime.WindowsRuntime
     $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
@@ -510,50 +737,181 @@ try {
     $null = [Windows.ApplicationModel.Store.Preview.InstallControl.AppInstallItem, Windows.ApplicationModel.Store.Preview, ContentType = WindowsRuntime]
     $mgr = New-Object Windows.ApplicationModel.Store.Preview.InstallControl.AppInstallManager
     $listType = [System.Collections.Generic.IReadOnlyList[Windows.ApplicationModel.Store.Preview.InstallControl.AppInstallItem]]
-    $task = $asTask.MakeGenericMethod($listType).Invoke($null, @($mgr.SearchForAllUpdatesAsync()))
-    if (-not $task.Wait(300000)) { throw 'Timeout while searching for Store updates.' }
-    $items = @($task.Result)
-    $res.found = $items.Count
 
-    $finalStates = @('Completed', 'Canceled', 'Error')
-    $lastLine = @{}
-    $sw = [Diagnostics.Stopwatch]::StartNew()
-    while ($items.Count -gt 0 -and $sw.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
-        $pending = 0
-        foreach ($it in $items) {
-            $st = $it.GetCurrentStatus()
-            $state = "$($st.InstallState)"
-            $line = '  {0}: {1} {2:N0}%' -f $it.PackageFamilyName, $state, $st.PercentComplete
-            if ($lastLine[$it.ProductId] -ne $line) { Write-Host $line; $lastLine[$it.ProductId] = $line }
-            if ($finalStates -notcontains $state) { $pending++ }
+    # Até 3 pesquisas: repete se a própria Store ou o Instalador de Aplicações forem atualizados
+    for ($pass = 1; $pass -le 3; $pass++) {
+        $status.pass = $pass; $status.phase = 'search'; Save-Status
+        $task = $asTask.MakeGenericMethod($listType).Invoke($null, @($mgr.SearchForAllUpdatesAsync()))
+        if (-not $task.Wait(300000)) { throw 'Timeout while searching for Store updates.' }
+        $found = @($task.Result)
+        if ($found.Count -eq 0) { break }
+
+        $pkgCache.Clear()
+        $tracked = @{}
+        foreach ($it in $found) {
+            $pfn = $it.PackageFamilyName
+            if ($tracked.ContainsKey($pfn)) { continue }
+            $rec = @{ pfn = $pfn; name = (Get-FriendlyName $pfn); pass = $pass; state = 'Pending'
+                      bytes = 0; total = 0; error = ''; finished = $false; seen = $false }
+            $tracked[$pfn] = @{ rec = $rec; item = $it; sig = '' }
+            $null = $records.Add($rec)
         }
-        if ($pending -eq 0) { break }
-        Start-Sleep -Seconds 3
-    }
-    foreach ($it in $items) {
-        $state = "$($it.GetCurrentStatus().InstallState)"
-        if ($state -eq 'Completed') { $res.completed++ } elseif ($state -eq 'Error') { $res.failed++ }
+
+        $status.phase = 'monitor'; Save-Status
+        $start = [DateTime]::UtcNow
+        $lastChange = [DateTime]::UtcNow
+
+        while ($true) {
+            # A fila da Store: uma app que sai da fila terminou
+            $queue = @{}
+            try { foreach ($q in @($mgr.AppInstallItems)) { $queue[$q.PackageFamilyName] = $q } } catch {}
+
+            $active = 0
+            foreach ($e in $tracked.Values) {
+                $rec = $e.rec
+                if ($rec.finished) { continue }
+                $q = $queue[$rec.pfn]
+                if ($q) { $rec.seen = $true }
+                elseif ($rec.seen -or ([DateTime]::UtcNow - $start).TotalSeconds -gt 60) {
+                    $rec.finished = $true
+                    $rec.state = $(if ($rec.seen) { 'Left' } else { 'NotQueued' })
+                    $lastChange = [DateTime]::UtcNow
+                    continue
+                }
+                $src = if ($q) { $q } else { $e.item }
+                try {
+                    $st = $src.GetCurrentStatus()
+                    $rec.state = "$($st.InstallState)"
+                    $b = [double]$st.BytesDownloaded
+                    $t = [double]$st.DownloadSizeInBytes
+                    if ($t -gt 1) { $rec.bytes = $b; $rec.total = $t }   # fora da transferência a Store devolve 0 de 1
+                    if ($st.ErrorCode) { $rec.error = '0x{0:X8}' -f $st.ErrorCode.HResult }
+                } catch {}
+
+                if ($rec.state -eq 'Completed' -or $rec.state -eq 'Canceled' -or $rec.state -eq 'Error') {
+                    $rec.finished = $true; $lastChange = [DateTime]::UtcNow; continue
+                }
+                $sig = "$($rec.state)|$($rec.bytes)"
+                if ($sig -ne $e.sig) { $e.sig = $sig; $lastChange = [DateTime]::UtcNow }
+                $active++
+            }
+            Save-Status
+            if ($active -eq 0) { break }
+
+            # Nenhuma app mexeu durante muito tempo, ou excedeu o tempo total: desiste das restantes
+            $stalled = ([DateTime]::UtcNow - $lastChange).TotalSeconds -gt $StallSeconds
+            $timeout = ([DateTime]::UtcNow - $start).TotalSeconds -gt $MonitorTimeoutSeconds
+            if ($stalled -or $timeout) {
+                foreach ($e in $tracked.Values) {
+                    if (-not $e.rec.finished) { $e.rec.finished = $true; $e.rec.state = 'Stalled' }
+                }
+                Save-Status
+                break
+            }
+            Start-Sleep -Milliseconds 800
+        }
+
+        $again = @($tracked.Keys | Where-Object { $_ -like 'Microsoft.WindowsStore_*' -or $_ -like 'Microsoft.DesktopAppInstaller_*' })
+        if ($again.Count -eq 0) { break }
     }
 } catch {
-    $res.error = $_.Exception.Message
+    $status.error = $_.Exception.Message
 }
-$res | ConvertTo-Json | Set-Content -Path $ResultFile -Encoding UTF8
+$status.phase = 'done'; $status.done = $true; Save-Status
 '@
         $helperPath = "$StateDir\StoreUpdate.ps1"
-        $storeResultFile = "$StateDir\StoreResult.json"
-        Set-Content -Path $helperPath -Value $storeHelper
-        Remove-Item $storeResultFile -Force -ErrorAction SilentlyContinue
+        $statusFile = "$StateDir\StoreStatus.json"
+        Set-Content -Path $helperPath -Value $storeHelper -Encoding utf8BOM
+        Remove-Item $statusFile -Force -ErrorAction SilentlyContinue
 
-        Write-Host $msg.StoreSearching -ForegroundColor Yellow
-        Start-Process "powershell.exe" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$helperPath`" -ResultFile `"$storeResultFile`"" -NoNewWindow -Wait
+        $proc = Start-Process "powershell.exe" -WindowStyle Hidden -PassThru `
+            -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$helperPath`" -StatusFile `"$statusFile`""
 
-        $storeRes = if (Test-Path $storeResultFile) { Get-Content $storeResultFile -Raw | ConvertFrom-Json } else { $null }
+        # ---- Barras de progresso ----
+        $storeStatus = $null
+        $barIds = @{}; $nextBarId = 50; $closedBars = @{}; $installStart = @{}
+        $sw = [Diagnostics.Stopwatch]::StartNew(); $tick = 0
 
-        if ($storeRes -and -not $storeRes.error) {
-            Write-Host ($msg.StoreFound -f $storeRes.found, $storeRes.completed, $storeRes.failed) -ForegroundColor Cyan
+        while ($true) {
+            $exited = $proc.HasExited
+            try {
+                $s = Get-Content $statusFile -Raw -ErrorAction Stop | ConvertFrom-Json
+                if ($s) { $storeStatus = $s }
+            } catch {}   # ficheiro a meio de ser escrito: usa o estado anterior
+            $tick++
+
+            if (-not $storeStatus -or $storeStatus.phase -in 'init', 'search') {
+                $label = if ($storeStatus -and $storeStatus.pass -gt 1) { $msg.StoreSearchAgain } else { $msg.StoreSearchBar }
+                Write-Progress -Id 20 -Activity $msg.StoreActivity -PercentComplete 0 `
+                    -Status ("{0} {1} {2}" -f $label, $Spinner[$tick % 4], (Format-Elapsed $sw.Elapsed))
+            } else {
+                $items = @($storeStatus.items)
+                $fin = @($items | Where-Object { $_.finished }).Count
+                Write-Progress -Id 20 -Activity $msg.StoreActivity `
+                    -Status ($msg.StoreSummaryBar -f $fin, $items.Count, (Format-Elapsed $sw.Elapsed)) `
+                    -PercentComplete ([int](100 * $fin / [math]::Max(1, $items.Count)))
+
+                foreach ($it in $items) {
+                    $key = "$($it.pass)|$($it.pfn)"
+                    if (-not $barIds.ContainsKey($key)) { $barIds[$key] = $nextBarId++ }
+                    $id = $barIds[$key]
+
+                    if ($it.finished) {
+                        if (-not $closedBars[$key]) { Write-Progress -Id $id -ParentId 20 -Activity $it.name -Completed; $closedBars[$key] = $true }
+                        continue
+                    }
+                    $pct = 0
+                    switch -Regex ($it.state) {
+                        '^Downloading$' {
+                            if ($it.total -gt 1) {
+                                $pct = [int](100 * $it.bytes / $it.total)
+                                $st  = $msg.StoreDownloading -f $pct, ($it.bytes / 1MB), ($it.total / 1MB)
+                            } else { $st = $msg.StoreDownloadingNoSize }
+                        }
+                        '^(Installing|RestoringData)$' {
+                            if (-not $installStart[$key]) { $installStart[$key] = [DateTime]::Now }
+                            $pct = 100
+                            $st  = $msg.StoreInstalling -f $Spinner[$tick % 4], (Format-Elapsed ([DateTime]::Now - $installStart[$key]))
+                        }
+                        '^Paused' { $st = $msg.StorePaused -f $it.state }
+                        default   { $st = $msg.StoreQueued }
+                    }
+                    Write-Progress -Id $id -ParentId 20 -Activity $it.name -Status $st -PercentComplete ([math]::Min(100, [math]::Max(0, $pct)))
+                }
+            }
+
+            if ($exited) { break }
+            if ($sw.Elapsed.TotalMinutes -gt 60) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue; break }
+            Start-Sleep -Milliseconds 700
+        }
+        foreach ($id in $barIds.Values) { Write-Progress -Id $id -Activity ' ' -Completed }
+        Write-Progress -Id 20 -Activity $msg.StoreActivity -Completed
+
+        if ($storeStatus -and $storeStatus.done -and -not $storeStatus.error) {
+            # ---- Resumo: compara a versão instalada antes e depois ----
+            $items = @($storeStatus.items)
+            if ($items.Count -eq 0) {
+                Write-Host $msg.StoreNone -ForegroundColor Green
+            } else {
+                $appxVerAfter = Get-AppxVersions
+                $byPfn = [ordered]@{}
+                foreach ($it in $items) { $byPfn[$it.pfn] = $it }
+                foreach ($it in $byPfn.Values) {
+                    $vb = $appxVerBefore[$it.pfn]; $va = $appxVerAfter[$it.pfn]
+                    if ($va -and $vb -and $va -ne $vb) {
+                        Write-Host ($msg.StoreItemUpdated -f $it.name, $vb, $va) -ForegroundColor Green
+                    } elseif ($it.state -eq 'Error') {
+                        Write-Host ($msg.StoreItemError -f $it.name, $it.error) -ForegroundColor Red
+                    } elseif ($it.state -eq 'Stalled') {
+                        Write-Host ($msg.StoreItemStalled -f $it.name) -ForegroundColor Yellow
+                    } else {
+                        Write-Host ($msg.StoreItemSame -f $it.name) -ForegroundColor DarkGray
+                    }
+                }
+            }
         } else {
             # Alternativa: abrir a Store e forçar a verificação via MDM
-            $reason = if ($storeRes) { $storeRes.error } else { "no result" }
+            $reason = if ($storeStatus -and $storeStatus.error) { $storeStatus.error } else { "no result" }
             Write-Host ($msg.StoreFallback -f $reason) -ForegroundColor Yellow
             Write-Host $msg.Stage2OpenStore -ForegroundColor Yellow
             Start-Process "ms-windows-store://downloadsandupdates"
@@ -571,6 +929,8 @@ $res | ConvertTo-Json | Set-Content -Path $ResultFile -Encoding UTF8
             $timeoutSeconds = 600
             $elapsed = 0
             while ($elapsed -lt $timeoutSeconds) {
+                Write-Progress -Id 20 -Activity $msg.StoreActivity -PercentComplete 0 `
+                    -Status ("{0} {1} {2}" -f $msg.Stage2Waiting, $Spinner[[int]($elapsed / 5) % 4], (Format-Elapsed ([TimeSpan]::FromSeconds($elapsed))))
                 $appInstallerRunning = Get-Process -Name "AppInstaller", "backgroundTaskHost" -ErrorAction SilentlyContinue | Where-Object { $_.CPU -gt 1 }
                 $installService = Get-CimInstance -ClassName Win32_Service -Filter "Name='InstallService'" -ErrorAction SilentlyContinue
 
@@ -588,13 +948,12 @@ $res | ConvertTo-Json | Set-Content -Path $ResultFile -Encoding UTF8
 
                 if (($cpuAfter - $cpuBefore) -lt 0.2 -and -not $appInstallerRunning) { break }
             }
+            Write-Progress -Id 20 -Activity $msg.StoreActivity -Completed
 
             Get-Process -Name "WinStore.App" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         }
 
-        if (($storeRes -and $storeRes.completed -gt 0) -or (Test-SnapshotChanged -Before $appxBefore -After (Get-AppxSnapshot))) {
-            Set-UpdatedFlag
-        }
+        if (Test-SnapshotChanged -Before $appxBefore -After (Get-AppxSnapshot)) { Set-UpdatedFlag }
         Write-Host $msg.Stage2Done -ForegroundColor Green
     } catch {
         Write-Host ($msg.StageError -f $_.Exception.Message) -ForegroundColor Red
