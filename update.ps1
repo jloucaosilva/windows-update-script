@@ -69,6 +69,8 @@ $msg = if ($isPT) {
         StoreItemSame    = "  [=]     {0}: terminou sem mudança de versão"
         StoreFallback    = "[!] Não foi possível usar o método direto da Store ({0}). A usar a app da Microsoft Store como alternativa..."
         StageError       = "[ERRO] Esta etapa falhou, a continuar com a seguinte: {0}"
+        KeepAwakeOn      = "[OK] Enquanto o script corre, o computador não entra em suspensão nem bloqueia o ecrã."
+        KeepAwakePolicy  = "[OK] Enquanto o script corre, o computador não entra em suspensão. O bloqueio do ecrã é imposto por política da organização ({0}) e mantém-se ativo; as atualizações continuam mesmo com o ecrã bloqueado."
         NoUpdatesNoBoot  = "Não foi instalada nenhuma atualização, por isso o computador não será reiniciado."
         Stage3Desc       = "[3/3] A procurar e instalar Windows Updates (incluindo opcionais, sem previews)..."
         WuMsUpdateFail   = "[!] Não foi possível ativar o Microsoft Update; a usar apenas o Windows Update."
@@ -147,6 +149,8 @@ $msg = if ($isPT) {
         StoreItemSame    = "  [=]     {0}: finished without a version change"
         StoreFallback    = "[!] Direct Store method unavailable ({0}). Falling back to the Microsoft Store app..."
         StageError       = "[ERROR] This stage failed, continuing with the next one: {0}"
+        KeepAwakeOn      = "[OK] While the script runs, the computer will not sleep or lock the screen."
+        KeepAwakePolicy  = "[OK] While the script runs, the computer will not sleep. Screen lock is enforced by organization policy ({0}) and stays active; updates keep running while the screen is locked."
         NoUpdatesNoBoot  = "No updates were installed, so the computer will not be restarted."
         Stage3Desc       = "[3/3] Checking and installing Windows Updates (including optional, no previews)..."
         WuMsUpdateFail   = "[!] Could not enable Microsoft Update; using Windows Update only."
@@ -306,6 +310,92 @@ function Set-AutoResumeTask {
         Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
     } else {
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    }
+}
+
+# =========================================================
+# MANTER O COMPUTADOR ACORDADO (SEM SUSPENSÃO NEM BLOQUEIO DO ECRÃ)
+# =========================================================
+# Processo auxiliar escondido que:
+#  - pede ao Windows para não suspender nem desligar o ecrã (SetThreadExecutionState);
+#  - a cada 50 s simula um movimento de rato de 0 píxeis, que reinicia o contador de inatividade
+#    (é isso que evita o bloqueio do ecrã e a proteção de ecrã, que o pedido anterior não trava).
+# Não altera nenhuma definição do Windows e termina sozinho quando este script termina.
+#
+# Se o bloqueio do ecrã for imposto por política da organização (GPO ou Intune/MDM), essa regra é
+# respeitada: o script só impede a suspensão do sistema e deixa o ecrã desligar e bloquear normalmente.
+
+# Devolve uma descrição das políticas de bloqueio encontradas, ou $null se não houver nenhuma.
+function Get-LockPolicy {
+    function Get-RegValue([string]$Path, [string]$Name) {
+        try { (Get-ItemProperty -Path $Path -Name $Name -ErrorAction Stop).$Name } catch { $null }
+    }
+    $found = @()
+
+    # GPO: "Início de sessão interativo: limite de inatividade do computador"
+    $v = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'InactivityTimeoutSecs'
+    if ($v -and [int]$v -gt 0) { $found += "GPO InactivityTimeoutSecs=$v" }
+
+    # GPO: proteção de ecrã com palavra-passe obrigatória
+    foreach ($root in 'HKCU:', 'HKLM:') {
+        $v = Get-RegValue "$root\Software\Policies\Microsoft\Windows\Control Panel\Desktop" 'ScreenSaverIsSecure'
+        if ("$v" -eq '1') { $found += 'GPO ScreenSaverIsSecure' }
+    }
+
+    # Intune/MDM: bloqueio após inatividade
+    $v = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\PolicyManager\current\device\DeviceLock' 'MaxInactivityTimeDeviceLock'
+    if ($v -and [int]$v -gt 0) { $found += "MDM MaxInactivityTimeDeviceLock=$v" }
+
+    if ($found.Count -gt 0) { return (($found | Select-Object -Unique) -join ', ') }
+    return $null
+}
+
+function Start-KeepAwake {
+    $keepAwakeScript = @'
+param([int]$ParentPid, [switch]$SystemOnly)
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class KeepAwake {
+    [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
+    [StructLayout(LayoutKind.Sequential)]
+    struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct INPUT { public uint type; public MOUSEINPUT mi; }
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint nInputs, INPUT[] inputs, int cbSize);
+    public static void Nudge() {
+        var inputs = new INPUT[1];
+        inputs[0].type = 0;               // INPUT_MOUSE
+        inputs[0].mi.dwFlags = 0x0001;    // MOUSEEVENTF_MOVE, deslocamento 0,0
+        SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
+    }
+}
+"@
+# Normal:   ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED + atividade simulada
+# Política: ES_CONTINUOUS | ES_SYSTEM_REQUIRED (o ecrã pode desligar e bloquear)
+$flags = if ($SystemOnly) { [uint32]2147483649 } else { [uint32]2147483651 }
+while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) {
+    $null = [KeepAwake]::SetThreadExecutionState($flags)
+    if (-not $SystemOnly) { try { [KeepAwake]::Nudge() } catch {} }
+    Start-Sleep -Seconds 50
+}
+$null = [KeepAwake]::SetThreadExecutionState([uint32]2147483648)   # ES_CONTINUOUS: repõe o normal
+'@
+    try {
+        $path = "$StateDir\KeepAwake.ps1"
+        Set-Content -Path $path -Value $keepAwakeScript -Encoding utf8BOM
+        $lockPolicy = Get-LockPolicy
+        $extra = if ($lockPolicy) { ' -SystemOnly' } else { '' }
+        $script:KeepAwakeProc = Start-Process "powershell.exe" -WindowStyle Hidden -PassThru `
+            -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$path`" -ParentPid $PID$extra"
+        if ($lockPolicy) { Write-Host ($msg.KeepAwakePolicy -f $lockPolicy) -ForegroundColor DarkGray }
+        else             { Write-Host $msg.KeepAwakeOn -ForegroundColor DarkGray }
+    } catch {}
+}
+
+function Stop-KeepAwake {
+    if ($script:KeepAwakeProc -and -not $script:KeepAwakeProc.HasExited) {
+        Stop-Process -Id $script:KeepAwakeProc.Id -Force -ErrorAction SilentlyContinue
     }
 }
 
@@ -616,6 +706,7 @@ if (-not (Test-Path $ChoiceFile)) {
 $stage = [int](Get-Content $StageFile)
 $acaoFinal = (Get-Content $ChoiceFile).Trim()
 Set-AutoResumeTask -Enable $true
+Start-KeepAwake
 
 # =========================================================
 # ETAPA 1: WINGET UPDATE + UPGRADE
@@ -1011,6 +1102,7 @@ if ($stage -le 3) {
 $houveUpdates     = Test-Path $UpdatedFile
 $reinicioPendente = Test-RebootPending
 
+Stop-KeepAwake
 Set-AutoResumeTask -Enable $false
 Remove-Item -Path $StateDir -Recurse -Force -ErrorAction SilentlyContinue
 
